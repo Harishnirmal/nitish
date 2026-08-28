@@ -105,7 +105,7 @@ export function VenueSection({ isHighlighted = false, onToggleHighlight }: Venue
         {/* VENUE CARD */}
         <div 
           onClick={() => onToggleHighlight?.()}
-          className={`rounded-3xl p-8 sm:p-10 relative overflow-hidden transition-all duration-500 cursor-pointer ${
+          className={`rounded-2xl sm:rounded-3xl p-5 sm:p-10 relative overflow-hidden transition-all duration-500 cursor-pointer ${
             isDark ? 'dark-paper-texture' : 'paper-texture'
           } ${
             isHighlighted
@@ -128,7 +128,7 @@ export function VenueSection({ isHighlighted = false, onToggleHighlight }: Venue
         >
           {/* CONTINUOUS GOLDEN SHIMMER SWEEP WHEN HIGHLIGHTED */}
           {isHighlighted && (
-            <div className="absolute inset-0 pointer-events-none z-35 overflow-hidden rounded-3xl">
+            <div className="absolute inset-0 pointer-events-none z-35 overflow-hidden rounded-2xl sm:rounded-3xl">
               <div 
                 className="w-[200%] h-full bg-gradient-to-r from-transparent via-[#FFEAA7]/40 to-transparent -skew-x-20"
                 style={{
@@ -139,10 +139,10 @@ export function VenueSection({ isHighlighted = false, onToggleHighlight }: Venue
           )}
 
           {/* Inner subtle gold border */}
-          <div className="absolute inset-3 rounded-2xl border border-[#D6A84F]/30 pointer-events-none" />
+          <div className="absolute inset-2.5 sm:inset-3 rounded-xl sm:rounded-2xl border border-[#D6A84F]/30 pointer-events-none" />
 
           {/* VENUE NAME */}
-          <h3 className={`font-serif-luxury text-2xl sm:text-3xl md:text-4xl font-bold uppercase tracking-wide leading-tight transition-colors ${
+          <h3 className={`font-serif-luxury text-xl sm:text-3xl md:text-4xl font-bold uppercase tracking-wide leading-tight transition-colors ${
             isDark 
               ? 'text-[#FFFDF8] drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]' 
               : isHighlighted 
@@ -153,14 +153,14 @@ export function VenueSection({ isHighlighted = false, onToggleHighlight }: Venue
           </h3>
 
           {/* TOWN */}
-          <p className={`font-sans-clean text-base sm:text-lg font-bold tracking-[0.2em] uppercase mt-2 ${
+          <p className={`font-sans-clean text-sm sm:text-base md:text-lg font-bold tracking-[0.2em] uppercase mt-1.5 ${
             isDark ? 'text-[#FF8A7A]' : 'text-[#FF6F61]'
           }`}>
             {EVENT_DATA.venueTown}
           </p>
 
           {/* DIVIDER */}
-          <div className="w-24 h-[1px] bg-gradient-to-r from-transparent via-[#D6A84F] to-transparent mx-auto my-6" />
+          <div className="w-20 sm:w-24 h-[1px] bg-gradient-to-r from-transparent via-[#D6A84F] to-transparent mx-auto my-4 sm:my-6" />
 
           {/* TIMING SUMMARY */}
           <p className={`text-xs sm:text-sm font-medium tracking-wide ${
@@ -170,14 +170,14 @@ export function VenueSection({ isHighlighted = false, onToggleHighlight }: Venue
           </p>
 
           {/* GET DIRECTIONS ACTION BUTTON */}
-          <div className="mt-8 flex items-center justify-center">
+          <div className="mt-6 sm:mt-8 flex items-center justify-center">
             <a
               href={EVENT_DATA.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
               id="btn-get-directions-venue"
-              className={`inline-flex items-center gap-2.5 px-8 py-3.5 rounded-xl font-semibold text-sm sm:text-base tracking-wider uppercase shadow-md hover:shadow-lg active:scale-98 transition-all group cursor-pointer relative z-40 ${
+              className={`inline-flex items-center gap-2 px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl font-semibold text-xs sm:text-base tracking-wider uppercase shadow-md hover:shadow-lg active:scale-98 transition-all group cursor-pointer relative z-40 ${
                 isDark
                   ? 'bg-gradient-to-r from-[#D6A84F] via-[#FFE58F] to-[#D6A84F] text-[#160B24] font-bold shadow-[0_0_20px_rgba(214,168,79,0.5)] hover:shadow-[0_0_28px_rgba(214,168,79,0.7)]'
                   : 'bg-gradient-to-r from-[#542A5E] to-[#743385] text-white'

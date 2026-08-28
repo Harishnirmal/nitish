@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { useTheme } from '../context/ThemeContext';
 
 interface ButterflyBackgroundProps {
   tiltX?: number;
@@ -158,34 +157,47 @@ export function ButterflyBackground({
   tiltY = 0,
   reducedMotion = false,
 }: ButterflyBackgroundProps) {
-  const { isDark } = useTheme();
-  const PALETTES = isDark ? PALETTES_DARK : PALETTES_LIGHT;
+  const PALETTES = PALETTES_DARK;
 
-  // Click-spawned interactive butterflies
+  // Responsive mobile optimization check
+  const [isMobile, setIsMobile] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.innerWidth < 768;
+  });
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    window.addEventListener('resize', handleResize, { passive: true });
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // Click-spawned interactive butterflies (strictly capped on mobile for performance)
   const [clickButterflies, setClickButterflies] = useState<ClickButterfly[]>([]);
 
-  // Static flock of atmospheric butterflies distributed elegantly across the background
-  const butterflies: ButterflyData[] = useMemo(() => [
+  // Flock of atmospheric butterflies - dynamically streamlined for mobile
+  const allButterflies: ButterflyData[] = useMemo(() => [
     // Top-left sky realm
-    { id: 1, x: 8, y: 14, scale: 0.95, depth: 1.1, palette: 'gold', flightDuration: 14, flightDelay: 0, flapSpeed: 0.32, pathType: 'figure8', initialAngle: 18 },
+    { id: 1, x: 6, y: 12, scale: 0.85, depth: 1.0, palette: 'gold', flightDuration: 15, flightDelay: 0, flapSpeed: 0.34, pathType: 'wander', initialAngle: 18 },
     { id: 2, x: 18, y: 8, scale: 0.7, depth: 0.6, palette: 'coral', flightDuration: 18, flightDelay: 3, flapSpeed: 0.38, pathType: 'drift', initialAngle: -22 },
     { id: 3, x: 26, y: 22, scale: 0.55, depth: 0.4, palette: 'lavender', flightDuration: 22, flightDelay: 1.5, flapSpeed: 0.42, pathType: 'wander', initialAngle: 30 },
 
     // Top-right sky realm
-    { id: 4, x: 88, y: 12, scale: 1.0, depth: 1.2, palette: 'coral', flightDuration: 16, flightDelay: 1, flapSpeed: 0.34, pathType: 'wander', initialAngle: -15 },
+    { id: 4, x: 90, y: 10, scale: 0.85, depth: 1.0, palette: 'coral', flightDuration: 16, flightDelay: 1, flapSpeed: 0.36, pathType: 'drift', initialAngle: -15 },
     { id: 5, x: 78, y: 18, scale: 0.65, depth: 0.5, palette: 'gold', flightDuration: 20, flightDelay: 4, flapSpeed: 0.40, pathType: 'drift', initialAngle: 25 },
     { id: 6, x: 92, y: 28, scale: 0.8, depth: 0.8, palette: 'rose', flightDuration: 15, flightDelay: 2, flapSpeed: 0.36, pathType: 'circle', initialAngle: -40 },
 
     // Mid-canvas framing outer margins (never covering text)
-    { id: 7, x: 5, y: 46, scale: 0.85, depth: 0.9, palette: 'mint', flightDuration: 19, flightDelay: 5, flapSpeed: 0.35, pathType: 'float', initialAngle: 12 },
+    { id: 7, x: 5, y: 46, scale: 0.8, depth: 0.8, palette: 'mint', flightDuration: 19, flightDelay: 5, flapSpeed: 0.38, pathType: 'float', initialAngle: 12 },
     { id: 8, x: 14, y: 58, scale: 0.6, depth: 0.5, palette: 'sky', flightDuration: 21, flightDelay: 0.5, flapSpeed: 0.44, pathType: 'wander', initialAngle: -20 },
-    { id: 9, x: 94, y: 52, scale: 0.9, depth: 1.0, palette: 'lavender', flightDuration: 17, flightDelay: 3.5, flapSpeed: 0.33, pathType: 'figure8', initialAngle: -28 },
+    { id: 9, x: 94, y: 52, scale: 0.8, depth: 0.9, palette: 'lavender', flightDuration: 17, flightDelay: 3.5, flapSpeed: 0.36, pathType: 'wander', initialAngle: -28 },
     { id: 10, x: 84, y: 64, scale: 0.65, depth: 0.6, palette: 'coral', flightDuration: 23, flightDelay: 6, flapSpeed: 0.39, pathType: 'drift', initialAngle: 35 },
 
     // Lower atmosphere
-    { id: 11, x: 10, y: 82, scale: 0.8, depth: 0.8, palette: 'gold', flightDuration: 16, flightDelay: 2, flapSpeed: 0.36, pathType: 'wander', initialAngle: 10 },
+    { id: 11, x: 8, y: 84, scale: 0.75, depth: 0.8, palette: 'gold', flightDuration: 18, flightDelay: 2, flapSpeed: 0.38, pathType: 'wander', initialAngle: 10 },
     { id: 12, x: 22, y: 90, scale: 0.5, depth: 0.4, palette: 'rose', flightDuration: 24, flightDelay: 4, flapSpeed: 0.45, pathType: 'float', initialAngle: -15 },
-    { id: 13, x: 90, y: 84, scale: 0.85, depth: 0.95, palette: 'mint', flightDuration: 18, flightDelay: 1, flapSpeed: 0.34, pathType: 'circle', initialAngle: 45 },
+    { id: 13, x: 90, y: 86, scale: 0.8, depth: 0.9, palette: 'mint', flightDuration: 19, flightDelay: 1, flapSpeed: 0.36, pathType: 'wander', initialAngle: 45 },
     { id: 14, x: 76, y: 92, scale: 0.6, depth: 0.5, palette: 'gold', flightDuration: 22, flightDelay: 7, flapSpeed: 0.42, pathType: 'drift', initialAngle: -30 },
 
     // Distant ethereal horizon butterflies
@@ -193,35 +205,44 @@ export function ButterflyBackground({
     { id: 16, x: 64, y: 8, scale: 0.45, depth: 0.3, palette: 'sky', flightDuration: 28, flightDelay: 9, flapSpeed: 0.48, pathType: 'float', initialAngle: -12 },
   ], []);
 
-  // Ambient fairy dust sparkles drifting near flight trails
-  const sparkles: SparkleParticle[] = useMemo(() => [
-    { id: 1, x: 12, y: 16, size: 14, delay: 0, duration: 2.8, depth: 1.0 },
-    { id: 2, x: 20, y: 12, size: 10, delay: 1.2, duration: 3.4, depth: 0.6 },
-    { id: 3, x: 84, y: 14, size: 16, delay: 0.7, duration: 2.5, depth: 1.2 },
-    { id: 4, x: 90, y: 22, size: 12, delay: 2.1, duration: 3.0, depth: 0.8 },
-    { id: 5, x: 7, y: 52, size: 12, delay: 1.8, duration: 3.2, depth: 0.9 },
-    { id: 6, x: 92, y: 58, size: 15, delay: 0.4, duration: 2.6, depth: 1.1 },
-    { id: 7, x: 15, y: 85, size: 13, delay: 1.5, duration: 3.1, depth: 0.8 },
-    { id: 8, x: 86, y: 88, size: 14, delay: 2.5, duration: 2.9, depth: 0.9 },
-    { id: 9, x: 48, y: 10, size: 9, delay: 3.0, duration: 3.8, depth: 0.4 },
-    { id: 10, x: 55, y: 94, size: 11, delay: 1.0, duration: 3.5, depth: 0.5 },
-  ], []);
+  // For smartphones, render 4 atmospheric perimeter butterflies for 60fps silky loading
+  const butterflies = useMemo(() => {
+    if (isMobile) {
+      return [allButterflies[0], allButterflies[3], allButterflies[10], allButterflies[12]];
+    }
+    return allButterflies;
+  }, [isMobile, allButterflies]);
+
+  // Ambient fairy dust sparkles drifting near flight trails (lean on mobile)
+  const sparkles: SparkleParticle[] = useMemo(() => {
+    const fullSparkles = [
+      { id: 1, x: 12, y: 16, size: 14, delay: 0, duration: 2.8, depth: 1.0 },
+      { id: 2, x: 20, y: 12, size: 10, delay: 1.2, duration: 3.4, depth: 0.6 },
+      { id: 3, x: 84, y: 14, size: 16, delay: 0.7, duration: 2.5, depth: 1.2 },
+      { id: 4, x: 90, y: 22, size: 12, delay: 2.1, duration: 3.0, depth: 0.8 },
+      { id: 5, x: 7, y: 52, size: 12, delay: 1.8, duration: 3.2, depth: 0.9 },
+      { id: 6, x: 92, y: 58, size: 15, delay: 0.4, duration: 2.6, depth: 1.1 },
+      { id: 7, x: 15, y: 85, size: 13, delay: 1.5, duration: 3.1, depth: 0.8 },
+      { id: 8, x: 86, y: 88, size: 14, delay: 2.5, duration: 2.9, depth: 0.9 },
+    ];
+    return isMobile ? fullSparkles.slice(0, 3) : fullSparkles;
+  }, [isMobile]);
 
   // Soft floral petals drifting in the breeze
-  const petals = useMemo(() => [
-    { id: 1, x: 16, y: 18, color: '#FFB38A', size: 16, rot: 32, dur: 7, depth: 0.9 },
-    { id: 2, x: 86, y: 24, color: '#FF6F61', size: 18, rot: -45, dur: 8, depth: 1.0 },
-    { id: 3, x: 8, y: 62, color: '#A98BFF', size: 14, rot: 60, dur: 9, depth: 0.7 },
-    { id: 4, x: 93, y: 68, color: '#FFB38A', size: 17, rot: -20, dur: 7.5, depth: 0.8 },
-    { id: 5, x: 24, y: 88, color: '#7DDFC3', size: 15, rot: 15, dur: 8.5, depth: 0.6 },
-    { id: 6, x: 80, y: 90, color: '#FFD166', size: 16, rot: -70, dur: 6.5, depth: 0.9 },
-  ], []);
+  const petals = useMemo(() => {
+    const fullPetals = [
+      { id: 1, x: 16, y: 18, color: '#FFB38A', size: 14, rot: 32, dur: 7, depth: 0.9 },
+      { id: 2, x: 86, y: 24, color: '#FF6F61', size: 16, rot: -45, dur: 8, depth: 1.0 },
+      { id: 3, x: 8, y: 62, color: '#A98BFF', size: 13, rot: 60, dur: 9, depth: 0.7 },
+      { id: 4, x: 93, y: 68, color: '#FFB38A', size: 15, rot: -20, dur: 7.5, depth: 0.8 },
+    ];
+    return isMobile ? fullPetals.slice(0, 2) : fullPetals;
+  }, [isMobile]);
 
-  // Handle global click to spawn a gentle fluttering butterfly
+  // Handle tap/click to spawn a gentle fluttering butterfly
   const handleGlobalClick = useCallback((e: MouseEvent) => {
-    // Only spawn if clicking background or non-interactive areas
     const target = e.target as HTMLElement;
-    if (target.closest('button, a, input, select, textarea, #hero-3d-card')) {
+    if (target.closest('button, a, input, select, textarea, #hero-3d-card, [role="button"]')) {
       return;
     }
 
@@ -239,8 +260,9 @@ export function ButterflyBackground({
       angle,
     };
 
-    setClickButterflies((prev) => [...prev.slice(-4), newButterfly]);
-  }, []);
+    // Mobile limits active click butterflies to 1 to maintain maximum smoothness
+    setClickButterflies((prev) => [...prev.slice(isMobile ? 0 : -2), newButterfly]);
+  }, [isMobile]);
 
   useEffect(() => {
     window.addEventListener('click', handleGlobalClick);
@@ -252,7 +274,7 @@ export function ButterflyBackground({
     if (clickButterflies.length === 0) return;
     const timer = setTimeout(() => {
       setClickButterflies((prev) => prev.slice(1));
-    }, 4500);
+    }, 3800);
     return () => clearTimeout(timer);
   }, [clickButterflies]);
 
@@ -262,15 +284,21 @@ export function ButterflyBackground({
       aria-hidden="true"
     >
       {/* 1. SOFT ETHEREAL AURORA GLOWS IN BACKGROUND */}
-      {isDark ? (
-        <>
-          <div className="absolute top-[-10%] left-[-10%] w-[55vw] h-[55vw] rounded-full bg-gradient-to-br from-[#7928CA]/22 via-[#542A5E]/10 to-transparent blur-3xl pointer-events-none" />
-          <div className="absolute top-[25%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-gradient-to-bl from-[#D6A84F]/18 via-[#C4953B]/5 to-transparent blur-3xl pointer-events-none" />
-          <div className="absolute bottom-[-10%] left-[10%] w-[45vw] h-[45vw] rounded-full bg-gradient-to-tr from-[#38BDF8]/15 via-[#1E40AF]/10 to-transparent blur-3xl pointer-events-none" />
-          
-          {/* TWINKLING STARRY NIGHT STARS */}
-          <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
-            {[
+      <div className="absolute top-[-10%] left-[-10%] w-[55vw] h-[55vw] rounded-full bg-gradient-to-br from-[#7928CA]/22 via-[#542A5E]/10 to-transparent blur-3xl pointer-events-none" />
+      <div className="absolute top-[25%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-gradient-to-bl from-[#D6A84F]/18 via-[#C4953B]/5 to-transparent blur-3xl pointer-events-none" />
+      <div className="absolute bottom-[-10%] left-[10%] w-[45vw] h-[45vw] rounded-full bg-gradient-to-tr from-[#38BDF8]/15 via-[#1E40AF]/10 to-transparent blur-3xl pointer-events-none" />
+      
+      {/* TWINKLING STARRY NIGHT STARS */}
+      <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
+        {(isMobile 
+          ? [
+              { top: '8%', left: '15%', size: 2, delay: 0 },
+              { top: '16%', left: '75%', size: 2, delay: 0.5 },
+              { top: '48%', left: '18%', size: 2, delay: 0.9 },
+              { top: '68%', left: '82%', size: 1.5, delay: 2.5 },
+              { top: '85%', left: '35%', size: 2.5, delay: 1.6 },
+            ]
+          : [
               { top: '8%', left: '15%', size: 2, delay: 0 },
               { top: '12%', left: '42%', size: 3, delay: 1.2 },
               { top: '16%', left: '75%', size: 2, delay: 0.5 },
@@ -282,30 +310,23 @@ export function ButterflyBackground({
               { top: '75%', left: '12%', size: 2, delay: 0.7 },
               { top: '85%', left: '35%', size: 2.5, delay: 1.6 },
               { top: '90%', left: '68%', size: 2, delay: 2.3 },
-            ].map((star, idx) => (
-              <div
-                key={idx}
-                className="absolute rounded-full bg-[#FFF2B2] animate-pulse"
-                style={{
-                  top: star.top,
-                  left: star.left,
-                  width: `${star.size}px`,
-                  height: `${star.size}px`,
-                  boxShadow: '0 0 6px 1px rgba(255, 242, 178, 0.8)',
-                  animationDelay: `${star.delay}s`,
-                  animationDuration: '3s',
-                }}
-              />
-            ))}
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-gradient-to-br from-[#FFB38A]/15 via-[#FFF4E5]/0 to-transparent blur-3xl pointer-events-none" />
-          <div className="absolute top-[20%] right-[-10%] w-[45vw] h-[45vw] rounded-full bg-gradient-to-bl from-[#A98BFF]/12 via-[#FFF8ED]/0 to-transparent blur-3xl pointer-events-none" />
-          <div className="absolute bottom-[-10%] left-[10%] w-[40vw] h-[40vw] rounded-full bg-gradient-to-tr from-[#7DDFC3]/12 via-[#FFF4E5]/0 to-transparent blur-3xl pointer-events-none" />
-        </>
-      )}
+            ]
+        ).map((star, idx) => (
+          <div
+            key={idx}
+            className="absolute rounded-full bg-[#FFF2B2] animate-pulse"
+            style={{
+              top: star.top,
+              left: star.left,
+              width: `${star.size}px`,
+              height: `${star.size}px`,
+              boxShadow: '0 0 6px 1px rgba(255, 242, 178, 0.8)',
+              animationDelay: `${star.delay}s`,
+              animationDuration: '3s',
+            }}
+          />
+        ))}
+      </div>
 
       {/* 2. ATMOSPHERIC FLOCK OF 3D BUTTERFLIES */}
       {butterflies.map((b) => {
@@ -323,7 +344,8 @@ export function ButterflyBackground({
             style={{
               left: `${b.x}%`,
               top: `${b.y}%`,
-              transform: `translate(${px}px, ${py}px)`,
+              transform: `translate3d(${px}px, ${py}px, 0)`,
+              willChange: 'transform',
               opacity,
               filter: blur,
             }}
@@ -335,6 +357,7 @@ export function ButterflyBackground({
                   ? 'none'
                   : `butterflyFlight_${b.pathType} ${b.flightDuration}s ease-in-out infinite alternate ${b.flightDelay}s`,
                 transformOrigin: 'center center',
+                willChange: 'transform',
               }}
             >
               {/* BUTTERFLY 3D MODEL */}

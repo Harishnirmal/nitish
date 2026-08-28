@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { EVENT_DATA } from '../types';
-import { X, MessageCircle, Sparkles, Download } from 'lucide-react';
+import { X, Sparkles, Download } from 'lucide-react';
 import { AttractiveLocationPin } from './AttractiveLocationPin';
 import { useTheme } from '../context/ThemeContext';
 import { 
@@ -114,7 +114,7 @@ export function CardModal({ isOpen, onClose, isHighlighted = false, onToggleHigh
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-invitation-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md transition-opacity duration-300 animate-in fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-6 bg-black/80 backdrop-blur-md transition-opacity duration-300 animate-in fade-in overflow-y-auto"
       onClick={onClose}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
@@ -123,19 +123,19 @@ export function CardModal({ isOpen, onClose, isHighlighted = false, onToggleHigh
       {/* MODAL WRAPPER */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-lg mx-auto flex flex-col items-center transition-transform duration-150"
+        className="relative w-full max-w-lg mx-auto my-auto flex flex-col items-center transition-transform duration-150 max-h-[96vh] overflow-y-auto"
         style={{
           transform: `translateY(${swipeOffset}px)`,
         }}
       >
         {/* MOBILE SWIPE HANDLE */}
-        <div className="sm:hidden mb-2.5 flex flex-col items-center">
-          <div className="w-12 h-1.5 rounded-full bg-white/40 mb-1" />
-          <span className="text-[10px] uppercase tracking-widest text-white/70">Swipe down to close</span>
+        <div className="sm:hidden mb-2 flex flex-col items-center">
+          <div className="w-10 h-1 rounded-full bg-white/40 mb-0.5" />
+          <span className="text-[9px] uppercase tracking-widest text-white/70">Swipe down to close</span>
         </div>
 
         {/* TOP BAR / CLOSE & HIGHLIGHT BUTTON */}
-        <div className="w-full flex items-center justify-between mb-3 px-1 text-white">
+        <div className="w-full flex items-center justify-between mb-2 px-1 text-white">
           <button
             type="button"
             onClick={(e) => {
@@ -155,10 +155,10 @@ export function CardModal({ isOpen, onClose, isHighlighted = false, onToggleHigh
             type="button"
             onClick={onClose}
             id="btn-close-card-modal"
-            className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Close invitation modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -167,7 +167,7 @@ export function CardModal({ isOpen, onClose, isHighlighted = false, onToggleHigh
           onClick={() => onToggleHighlight?.()}
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
-          className={`w-full rounded-2xl sm:rounded-3xl p-6 sm:p-9 relative overflow-hidden transition-all duration-300 ease-out shadow-2xl cursor-pointer ${
+          className={`w-full rounded-2xl sm:rounded-3xl p-4 sm:p-9 relative overflow-hidden transition-all duration-300 ease-out shadow-2xl cursor-pointer ${
             isDark ? 'dark-luxury-card-texture' : 'luxury-card-texture'
           } ${
             isHighlighted
@@ -327,44 +327,25 @@ export function CardModal({ isOpen, onClose, isHighlighted = false, onToggleHigh
         </div>
 
         {/* MODAL BOTTOM UTILITY ACTIONS */}
-        <div className="mt-4 w-full flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
+        <div className="mt-4 w-full flex items-center justify-center gap-3">
           <a
             href={EVENT_DATA.mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
             id="modal-btn-directions"
-            className={`px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 shadow-md transition-colors group ${
-              isDark
-                ? 'bg-[#1F0E33] text-[#FFE58F] border border-[#D6A84F]/70 hover:bg-[#2A1444]'
-                : 'bg-white text-[#542A5E] hover:bg-[#FFF8ED]'
-            }`}
+            className="flex-1 max-w-[200px] py-2.5 px-4 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-colors group bg-[#1F0E33] text-[#FFE58F] border border-[#D6A84F]/70 hover:bg-[#2A1444]"
           >
             <AttractiveLocationPin size="icon" showRipple={false} interactive={false} className="group-hover:scale-110 transition-transform" />
-            <span>Maps</span>
-          </a>
-
-          <a
-            href={`https://api.whatsapp.com/send?text=${encodeURIComponent(EVENT_DATA.whatsappMessage)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            id="modal-btn-whatsapp"
-            className="px-4 py-2.5 rounded-xl bg-[#25D366] text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow-md hover:bg-[#20bd5a] transition-colors"
-          >
-            <MessageCircle className="w-3.5 h-3.5" />
-            <span>WhatsApp</span>
+            <span>Open Google Maps</span>
           </a>
 
           <button
             type="button"
             onClick={handleDownloadIcs}
             id="modal-btn-add-calendar"
-            className={`px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow-md transition-colors cursor-pointer ${
-              isDark
-                ? 'bg-gradient-to-r from-[#D6A84F] to-[#FFE58F] text-[#160B24] font-bold hover:brightness-110'
-                : 'bg-[#542A5E] text-white hover:bg-[#43204b]'
-            }`}
+            className="flex-1 max-w-[200px] py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md transition-colors cursor-pointer bg-gradient-to-r from-[#D6A84F] to-[#FFE58F] text-[#160B24] hover:brightness-110"
           >
-            <Download className={`w-3.5 h-3.5 ${isDark ? 'text-[#160B24]' : 'text-[#FFD166]'}`} />
+            <Download className="w-3.5 h-3.5 text-[#160B24]" />
             <span>Add to Calendar</span>
           </button>
         </div>

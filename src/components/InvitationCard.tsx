@@ -1,6 +1,6 @@
 import React from 'react';
 import { EVENT_DATA } from '../types';
-import { MessageCircle, Maximize2, Sparkles } from 'lucide-react';
+import { Maximize2, Sparkles } from 'lucide-react';
 import { AttractiveLocationPin } from './AttractiveLocationPin';
 import { useTheme } from '../context/ThemeContext';
 import { 
@@ -386,9 +386,9 @@ export function InvitationCard({
       `}</style>
 
       {/* =========================================================
-          MAIN CTAs: GET DIRECTIONS & INVITE VIA WHATSAPP
+          MAIN CTAs: GET DIRECTIONS & FULLSCREEN EXPAND
           ========================================================= */}
-      <div className="mt-5 sm:mt-6 flex flex-col sm:flex-row items-stretch justify-center gap-3 sm:gap-4">
+      <div className="mt-4 sm:mt-6 flex flex-col sm:flex-row items-stretch justify-center gap-2.5 sm:gap-4">
         
         {/* GET DIRECTIONS BUTTON */}
         <a
@@ -396,27 +396,22 @@ export function InvitationCard({
           target="_blank"
           rel="noopener noreferrer"
           id="btn-get-directions-hero"
-          className={`flex-1 min-h-[48px] px-6 py-3 rounded-xl font-semibold text-sm sm:text-base tracking-wider uppercase border shadow-sm hover:shadow-md active:translate-y-[2px] active:shadow-xs transition-all flex items-center justify-center gap-2.5 group cursor-pointer ${
-            isDark
-              ? 'bg-gradient-to-b from-[#1F0E33] to-[#2B1445] text-[#FFE58F] border-[#D6A84F]/80 hover:border-[#FFE58F] hover:shadow-[0_0_15px_rgba(214,168,79,0.3)]'
-              : 'bg-gradient-to-b from-[#FFFDF9] to-[#FFF4E0] text-[#542A5E] border-[#D6A84F]'
-          }`}
+          className="flex-1 min-h-[46px] sm:min-h-[48px] px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl font-semibold text-xs sm:text-sm tracking-wider uppercase border shadow-sm hover:shadow-md active:translate-y-[1px] active:shadow-xs transition-all flex items-center justify-center gap-2 group cursor-pointer bg-gradient-to-b from-[#1F0E33] to-[#2B1445] text-[#FFE58F] border-[#D6A84F]/80 hover:border-[#FFE58F] hover:shadow-[0_0_15px_rgba(214,168,79,0.3)]"
         >
           <AttractiveLocationPin size="icon" showRipple={false} interactive={false} className="group-hover:scale-115 group-hover:-translate-y-0.5 transition-transform" />
           <span>GET DIRECTIONS</span>
         </a>
 
-        {/* INVITE VIA WHATSAPP BUTTON */}
-        <a
-          href={`https://api.whatsapp.com/send?text=${encodeURIComponent(EVENT_DATA.whatsappMessage)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          id="btn-invite-whatsapp-hero"
-          className="flex-1 min-h-[48px] px-6 py-3 rounded-xl bg-gradient-to-r from-[#25D366] via-[#1EBE5D] to-[#128C7E] text-white font-semibold text-sm sm:text-base tracking-wider uppercase shadow-sm hover:shadow-md active:translate-y-[2px] active:shadow-xs transition-all flex items-center justify-center gap-2.5 group cursor-pointer"
+        {/* VIEW FULL DETAILS / EXPAND INVITATION BUTTON */}
+        <button
+          type="button"
+          onClick={onExpand}
+          id="btn-expand-invitation-hero"
+          className="flex-1 min-h-[46px] sm:min-h-[48px] px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-gradient-to-r from-[#D6A84F] via-[#FFE58F] to-[#D6A84F] text-[#160824] font-bold text-xs sm:text-sm tracking-wider uppercase shadow-sm hover:shadow-md hover:brightness-105 active:translate-y-[1px] active:shadow-xs transition-all flex items-center justify-center gap-2 group cursor-pointer"
         >
-          <MessageCircle className="w-4 h-4 text-white group-hover:scale-110 transition-transform" />
-          <span>INVITE VIA WHATSAPP</span>
-        </a>
+          <Maximize2 className="w-4 h-4 text-[#160824] group-hover:scale-110 transition-transform" />
+          <span>VIEW FULL INVITATION</span>
+        </button>
 
       </div>
 

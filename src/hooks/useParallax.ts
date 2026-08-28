@@ -37,41 +37,62 @@ export function useParallax() {
     return () => mediaQuery.removeEventListener('change', handler);
   }, []);
 
-  // Smooth lerp loop
-  useEffect(() => {
-    let active = true;
+  // Smooth lerp loop with smart idle detection for mobile performance
+  const startLoop = useCallback(() => {
+    if (animationFrameRef.current !== null) return;
 
     const loop = () => {
-      if (!active) return;
+      const factor = 0.12;
+      const dx = targetRef.current.x - currentRef.current.x;
+      const dy = targetRef.current.y - currentRef.current.y;
 
-      const factor = 0.08;
-      currentRef.current.x += (targetRef.current.x - currentRef.current.x) * factor;
-      currentRef.current.y += (targetRef.current.y - currentRef.current.y) * factor;
+      // If already settled, snap to target and pause loop to save battery
+      if (Math.abs(dx) < 0.002 && Math.abs(dy) < 0.002) {
+        currentRef.current.x = targetRef.current.x;
+        currentRef.current.y = targetRef.current.y;
+        setState(prev => {
+          if (prev.x === targetRef.current.x && prev.y === targetRef.current.y) return prev;
+          return { ...prev, x: targetRef.current.x, y: targetRef.current.y };
+        });
+        animationFrameRef.current = null;
+        return;
+      }
 
-      setState(prev => {
-        // Only update if difference is noticeable to save renders
-        if (
-          Math.abs(prev.x - currentRef.current.x) > 0.001 ||
-          Math.abs(prev.y - currentRef.current.y) > 0.001
-        ) {
-          return {
-            ...prev,
-            x: currentRef.current.x,
-            y: currentRef.current.y,
-          };
-        }
-        return prev;
-      });
+      currentRef.current.x += dx * factor;
+      currentRef.current.y += dy * factor;
+
+      setState(prev => ({
+        ...prev,
+        x: currentRef.current.x,
+        y: currentRef.current.y,
+      }));
 
       animationFrameRef.current = requestAnimationFrame(loop);
     };
 
     animationFrameRef.current = requestAnimationFrame(loop);
+  }, []);
 
-    return () => {
-      active = false;
-      if (animationFrameRef.current) {
+  const updateTarget = useCallback((x: number, y: number) => {
+    targetRef.current = { x, y };
+    startLoop();
+  }, [startLoop]);
+
+  // Clean up animation frame on unmount or tab hidden
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.hidden && animationFrameRef.current !== null) {
         cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      if (animationFrameRef.current !== null) {
+        cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
       }
     };
   }, []);
@@ -86,8 +107,8 @@ export function useParallax() {
     const normX = Math.max(-1, Math.min(1, (e.clientX - centerX) / (rect.width / 2)));
     const normY = Math.max(-1, Math.min(1, (e.clientY - centerY) / (rect.height / 2)));
 
-    targetRef.current = { x: normX, y: normY };
-  }, [state.reducedMotion]);
+    updateTarget(normX, normY);
+  }, [state.reducedMotion, updateTarget]);
 
   const handleMouseEnter = useCallback(() => {
     setState(prev => ({ ...prev, isHovered: true }));
@@ -95,8 +116,8 @@ export function useParallax() {
 
   const handleMouseLeave = useCallback(() => {
     setState(prev => ({ ...prev, isHovered: false }));
-    targetRef.current = { x: 0, y: 0 };
-  }, []);
+    updateTarget(0, 0);
+  }, [updateTarget]);
 
   // Touch drag handlers for mobile
   const handleTouchStart = useCallback((e: React.TouchEvent<HTMLElement>) => {
@@ -114,30 +135,32 @@ export function useParallax() {
   const handleTouchMove = useCallback((e: React.TouchEvent<HTMLElement>) => {
     if (!dragStartRef.current || e.touches.length !== 1) return;
     const touch = e.touches[0];
-    const dx = (touch.clientX - dragStartRef.current.startX) / 150;
-    const dy = (touch.clientY - dragStartRef.current.startY) / 150;
+    const dx = (touch.clientX - dragStartRef.current.startX) / 140;
+    const dy = (touch.clientY - dragStartRef.current.startY) / 140;
 
-    targetRef.current = {
-      x: Math.max(-1, Math.min(1, dragStartRef.current.initX + dx)),
-      y: Math.max(-1, Math.min(1, dragStartRef.current.initY + dy)),
-    };
-  }, []);
+    const newX = Math.max(-1, Math.min(1, dragStartRef.current.initX + dx));
+    const newY = Math.max(-1, Math.min(1, dragStartRef.current.initY + dy));
+    updateTarget(newX, newY);
+  }, [updateTarget]);
 
   const handleTouchEnd = useCallback(() => {
     dragStartRef.current = null;
     setState(prev => ({ ...prev, isDragging: false }));
-    targetRef.current = { x: 0, y: 0 };
-  }, []);
+    updateTarget(0, 0);
+  }, [updateTarget]);
 
-  // Mobile Device Orientation (gyroscope tilt parallax)
+  // Mobile Device Orientation (gyroscope tilt parallax with throttling)
   useEffect(() => {
     if (state.reducedMotion) return;
 
     let hasReceivedEvent = false;
+    let lastTime = 0;
 
     const handleOrientation = (e: DeviceOrientationEvent) => {
-      // gamma is left-to-right tilt (-90 to 90)
-      // beta is front-to-back tilt (-180 to 180, normal viewing is ~35 to 55 deg)
+      const now = performance.now();
+      if (now - lastTime < 30) return; // Cap at ~30fps for device orientation to save phone battery
+      lastTime = now;
+
       if (e.gamma === null || e.beta === null) return;
 
       if (!hasReceivedEvent) {
@@ -148,31 +171,26 @@ export function useParallax() {
       // Don't override if user is actively touching/dragging
       if (dragStartRef.current) return;
 
-      // Normalize gamma (-30 to +30 deg typical hand tilt)
       const clampedGamma = Math.max(-25, Math.min(25, e.gamma));
       const normX = clampedGamma / 25;
 
-      // Normalize beta around 45deg standard hand holding position
       const offsetBeta = e.beta - 45;
       const clampedBeta = Math.max(-25, Math.min(25, offsetBeta));
       const normY = clampedBeta / 25;
 
-      targetRef.current = {
-        x: normX * 0.75,
-        y: normY * 0.75,
-      };
+      updateTarget(normX * 0.7, normY * 0.7);
     };
 
-    if (window.DeviceOrientationEvent && typeof window.addEventListener === 'function') {
+    if (typeof window !== 'undefined' && 'DeviceOrientationEvent' in window) {
       window.addEventListener('deviceorientation', handleOrientation, { passive: true });
     }
 
     return () => {
-      if (window.DeviceOrientationEvent && typeof window.removeEventListener === 'function') {
+      if (typeof window !== 'undefined' && 'DeviceOrientationEvent' in window) {
         window.removeEventListener('deviceorientation', handleOrientation);
       }
     };
-  }, [state.reducedMotion]);
+  }, [state.reducedMotion, updateTarget]);
 
   return {
     ...state,

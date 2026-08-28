@@ -1,6 +1,6 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect } from 'react';
 
-export type ThemeMode = 'white' | 'dark';
+export type ThemeMode = 'dark';
 
 interface ThemeContextType {
   theme: ThemeMode;
@@ -9,46 +9,29 @@ interface ThemeContextType {
   toggleTheme: () => void;
 }
 
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
-
-const STORAGE_KEY = 'wedding_invitation_theme';
+const ThemeContext = createContext<ThemeContextType>({
+  theme: 'dark',
+  isDark: true,
+  setTheme: () => {},
+  toggleTheme: () => {},
+});
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeMode>(() => {
-    // Check saved preference in localStorage
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved === 'dark' || saved === 'white') {
-        return saved;
-      }
-    }
-    // Default to white mode (as originally requested)
-    return 'white';
-  });
+  // Permanently locked to Royal Velvet Dark Luxury Mode
+  const theme: ThemeMode = 'dark';
+  const isDark = true;
 
-  const isDark = theme === 'dark';
-
-  const setTheme = (newTheme: ThemeMode) => {
-    setThemeState(newTheme);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(STORAGE_KEY, newTheme);
-    }
-  };
-
-  const toggleTheme = () => {
-    setTheme(theme === 'white' ? 'dark' : 'white');
-  };
+  const setTheme = () => {};
+  const toggleTheme = () => {};
 
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-      root.style.colorScheme = 'dark';
-    } else {
-      root.classList.remove('dark');
-      root.style.colorScheme = 'light';
+    root.classList.add('dark');
+    root.style.colorScheme = 'dark';
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('wedding_invitation_theme', 'dark');
     }
-  }, [theme]);
+  }, []);
 
   return (
     <ThemeContext.Provider value={{ theme, isDark, setTheme, toggleTheme }}>
@@ -58,9 +41,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 }
 
 export function useTheme(): ThemeContextType {
-  const context = useContext(ThemeContext);
-  if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider');
-  }
-  return context;
+  return useContext(ThemeContext);
 }
+
